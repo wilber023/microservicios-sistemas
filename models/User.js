@@ -24,8 +24,14 @@ class Usuario {
 
  
   toJSON() {
-    const { contrasena, ...usuarioSinContrasena } = this;
-    return usuarioSinContrasena;
+    return {
+      id: this.id,
+      nombre: this.nombre,
+      username: this.nombreUsuario,
+      email: this.correoElectronico,
+      fechaRegistro: this.fechaRegistro,
+      estaActivo: this.estaActivo
+    };
   }
 
  

@@ -1,0 +1,70 @@
+# Dockerfile para Frontend - Gestión de Gastos
+# Desarrollado por: Wilber Hernández Vázquez
+# Arquitectura: Microservicios con Docker Compose
+
+# Justificación Técnica:
+# Se utiliza nginx:alpine en lugar de una imagen base genérica por:
+# 1. Nginx es el servidor web más eficiente para contenido estático
+# 2. Alpine Linux reduce significativamente el tamaño de la imagen
+# 3. Mejor rendimiento y menor consumo de recursos
+# 4. Configuración optimizada para aplicaciones web SPA
+# 5. Soporte nativo para proxy reverso si se requiere en el futuro
+
+FROM nginx:alpine
+
+# Información del mantenedor
+LABEL maintainer="Wilber Hernández Vázquez"
+LABEL description="Frontend para Gestión de Gastos - Microservicios"
+LABEL version="1.0.0"
+
+# Remover contenido por defecto de nginx
+RUN rm -rf /usr/share/nginx/html/*
+
+# Copiar archivos del frontend
+COPY client/ /usr/share/nginx/html/
+
+# Crear configuración personalizada de nginx
+RUN cat > /etc/nginx/conf.d/default.conf << 'EOF'
+server {
+    listen 3000;
+    listen [::]:3000;
+    server_name localhost;
+    
+    root /usr/share/nginx/html;
+    index index.html;
+    
+    # Logs personalizados
+    access_log /var/log/nginx/wilber_access.log;
+    error_log /var/log/nginx/wilber_error.log;
+    
+    # Configuración para SPA
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header X-Developer "Wilber Hernandez Vazquez";
+        add_header X-Container "wilber-frontend";
+    }
+    
+    # Optimización para archivos estáticos
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg)$ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+    
+    # Health check endpoint
+    location /health {
+        access_log off;
+        return 200 "Frontend OK - Wilber Hernandez Vazquez\n";
+        add_header Content-Type text/plain;
+    }
+}
+EOF
+
+# Exponer puerto 3000
+EXPOSE 3000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/health || exit 1
+
+# Comando para iniciar nginx
+CMD ["nginx", "-g", "daemon off;"]

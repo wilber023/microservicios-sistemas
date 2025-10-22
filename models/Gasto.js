@@ -26,8 +26,8 @@ class Gasto {
       errores.push('El ID del usuario es requerido');
     }
     
-    if (!this.monto || this.monto <= 0) {
-      errores.push('El monto debe ser mayor a 0');
+    if (!this.monto || isNaN(this.monto) || this.monto <= 0) {
+      errores.push('El monto debe ser un número mayor a 0');
     }
     
     if (!this.categoria || this.categoria.trim().length === 0) {

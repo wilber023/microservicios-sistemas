@@ -66,20 +66,20 @@ exports.login = async (req, res) => {
  
 exports.registro = async (req, res) => {
   try {
-    const { nombre, nombreUsuario, correoElectronico, contrasena } = req.body;
+    const { nombre, username, email, password } = req.body;
 
     const nuevoUsuario = new Usuario({
       nombre,
-      nombreUsuario,
-      correoElectronico,
-      contrasena
+      nombreUsuario: username,
+      correoElectronico: email,
+      contrasena: password
     });
  
     const erroresValidacion = nuevoUsuario.validar();
     if (erroresValidacion.length > 0) {
-      return res.status(400).json(
-        new ResultadoInicioSesion(false, null, erroresValidacion.join(', '))
-      );
+      return res.status(400).json({
+        error: erroresValidacion.join(', ')
+      });
     }
 
     const connection = await connectDB();
@@ -87,14 +87,14 @@ exports.registro = async (req, res) => {
  
     const [usuariosExistentes] = await connection.execute(
       'SELECT id FROM usuarios WHERE nombre_usuario = ? OR correo_electronico = ?',
-      [nombreUsuario, correoElectronico]
+      [username, email]
     );
 
     if (usuariosExistentes.length > 0) {
       await connection.end();
-      return res.status(400).json(
-        new ResultadoInicioSesion(false, null, 'El nombre de usuario o correo electrónico ya existe')
-      );
+      return res.status(400).json({
+        error: 'El nombre de usuario o correo electrónico ya existe'
+      });
     }
 
  
@@ -117,15 +117,16 @@ exports.registro = async (req, res) => {
 
     await connection.end();
 
-    res.status(201).json(
-      new ResultadoInicioSesion(true, nuevoUsuario.toJSON(), null)
-    );
+    res.status(201).json({
+      success: true,
+      usuario: nuevoUsuario.toJSON()
+    });
 
   } catch (error) {
     console.error('Error en registro:', error);
-    res.status(500).json(
-      new ResultadoInicioSesion(false, null, 'Error interno del servidor')
-    );
+    res.status(500).json({
+      error: 'Error interno del servidor'
+    });
   }
 };
  
@@ -167,7 +168,6 @@ exports.obtenerUsuario = async (req, res) => {
   }
 };
 
-// Obtener todos los usuarios (útil para pruebas)
 exports.obtenerTodosLosUsuarios = async (req, res) => {
   try {
     const connection = await connectDB();
@@ -188,10 +188,7 @@ exports.obtenerTodosLosUsuarios = async (req, res) => {
     });
 
     await connection.end();
-    res.status(200).json({
-      usuarios: usuariosFormateados,
-      total: usuariosFormateados.length
-    });
+    res.status(200).json(usuariosFormateados);
 
   } catch (error) {
     console.error('Error al obtener usuarios:', error);

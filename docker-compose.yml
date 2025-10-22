@@ -1,0 +1,130 @@
+# Docker Compose para Arquitectura de Microservicios
+# Desarrollado por: Wilber Hernández Vázquez
+# Proyecto: Sistema de Gestión de Gastos
+# Arquitectura: Frontend + Backend API + Base de Datos MySQL
+
+version: '3.8'
+
+# Redes personalizadas para comunicación entre contenedores
+networks:
+  wilber-network:
+    driver: bridge
+    name: hernandez-vazquez-network
+
+# Volúmenes para persistencia de datos
+volumes:
+  vazquez-mysql-data:
+    driver: local
+    name: wilber-mysql-volume
+  vazquez-mysql-config:
+    driver: local
+    name: wilber-mysql-config
+
+services:
+  # Servicio de Base de Datos MySQL
+  vazquez-db:
+    image: mysql:8.0
+    container_name: vazquez-mysql-container
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_secure_password_2024
+      MYSQL_DATABASE: wilber_db
+      MYSQL_USER: wilber_user
+      MYSQL_PASSWORD: wilber_secure_password_2024
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - vazquez-mysql-data:/var/lib/mysql
+      - vazquez-mysql-config:/etc/mysql/conf.d
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - wilber-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "wilber_user", "-pwilber_secure_password_2024"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    command: --default-authentication-plugin=mysql_native_password
+    labels:
+      - "com.wilber.service=database"
+      - "com.wilber.developer=Wilber Hernandez Vazquez"
+
+  # Servicio Backend API
+  hernandez-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: hernandez-api-container
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      MYSQL_HOST: vazquez-db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: wilber_db
+      MYSQL_USER: wilber_user
+      MYSQL_PASSWORD: wilber_secure_password_2024
+      APP_NAME: API_Gastos_Wilber_Hernandez
+      DEVELOPER: Wilber_Hernandez_Vazquez
+    ports:
+      - "5000:5000"
+    depends_on:
+      vazquez-db:
+        condition: service_healthy
+    networks:
+      - wilber-network
+    volumes:
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/hernandez"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    labels:
+      - "com.wilber.service=backend"
+      - "com.wilber.developer=Wilber Hernandez Vazquez"
+
+  # Servicio Frontend Web
+  wilber-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: wilber-web-container
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      hernandez-backend:
+        condition: service_healthy
+    networks:
+      - wilber-network
+    environment:
+      - NGINX_HOST=localhost
+      - NGINX_PORT=3000
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "com.wilber.service=frontend"
+      - "com.wilber.developer=Wilber Hernandez Vazquez"
+
+# Configuración adicional
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+# Metadata del proyecto
+x-metadata:
+  project: "Sistema de Gestión de Gastos"
+  developer: "Wilber Hernández Vázquez"
+  architecture: "Microservicios Docker Compose"
+  version: "1.0.0"

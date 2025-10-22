@@ -1,6 +1,36 @@
 const connectDB = require('../config/db');
 const { Gasto, ResumenGastos, CATEGORIAS_PREDEFINIDAS } = require('../models/Gasto');
 
+// Obtener todos los gastos
+exports.obtenerTodosLosGastos = async (req, res) => {
+  try {
+    const connection = await connectDB();
+    const [gastos] = await connection.execute(
+      `SELECT id, usuario_id, monto, categoria, descripcion, fecha, fecha_creacion
+       FROM gastos ORDER BY fecha DESC`
+    );
+
+    const gastosFormateados = gastos.map(gasto => ({
+      id: gasto.id,
+      usuario_id: gasto.usuario_id,
+      monto: parseFloat(gasto.monto),
+      categoria: gasto.categoria,
+      descripcion: gasto.descripcion,
+      fecha: gasto.fecha,
+      fechaCreacion: gasto.fecha_creacion
+    }));
+
+    await connection.end();
+    res.status(200).json(gastosFormateados);
+
+  } catch (error) {
+    console.error('Error al obtener todos los gastos:', error);
+    res.status(500).json({
+      mensaje: 'Error interno del servidor'
+    });
+  }
+};
+
  
 exports.obtenerGastosPorUsuario = async (req, res) => {
   try {
@@ -34,43 +64,111 @@ exports.obtenerGastosPorUsuario = async (req, res) => {
   }
 };
 
+// Obtener un gasto por ID
+exports.obtenerGastoPorId = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const connection = await connectDB();
+    const [gastos] = await connection.execute(
+      `SELECT id, usuario_id, monto, categoria, descripcion, fecha, fecha_creacion
+       FROM gastos WHERE id = ?`,
+      [id]
+    );
+
+    if (gastos.length === 0) {
+      await connection.end();
+      return res.status(404).json({
+        mensaje: 'Gasto no encontrado'
+      });
+    }
+
+    const gasto = gastos[0];
+    const gastoFormateado = {
+      id: gasto.id,
+      usuario_id: gasto.usuario_id,
+      monto: parseFloat(gasto.monto),
+      categoria: gasto.categoria,
+      descripcion: gasto.descripcion,
+      fecha: gasto.fecha,
+      fechaCreacion: gasto.fecha_creacion
+    };
+
+    await connection.end();
+    res.status(200).json(gastoFormateado);
+
+  } catch (error) {
+    console.error('Error al obtener gasto por ID:', error);
+    res.status(500).json({
+      mensaje: 'Error interno del servidor'
+    });
+  }
+};
+
  
 exports.crearGasto = async (req, res) => {
   try {
-    const { usuarioId, monto, categoria, descripcion, fecha } = req.body;
+    const { usuario_id, monto, categoria, descripcion, fecha } = req.body;
+
+    console.log('Datos recibidos:', { usuario_id, monto, categoria, descripcion, fecha });
+
+    // Validar que usuario_id no esté vacío y sea string
+    if (!usuario_id || typeof usuario_id !== 'string' || usuario_id.trim() === '') {
+      console.log('Error: usuario_id inválido:', usuario_id);
+      return res.status(400).json({
+        error: 'ID de usuario requerido y debe ser válido'
+      });
+    }
 
     const nuevoGasto = new Gasto({
-      usuarioId,
+      usuarioId: usuario_id.trim(),
       monto,
       categoria,
       descripcion,
       fecha: fecha ? new Date(fecha) : new Date()
     });
 
-    // Validar los datos del gasto
+    console.log('Gasto creado:', {
+      id: nuevoGasto.id,
+      usuarioId: nuevoGasto.usuarioId,
+      monto: nuevoGasto.monto,
+      categoria: nuevoGasto.categoria,
+      descripcion: nuevoGasto.descripcion
+    });
+
     const erroresValidacion = nuevoGasto.validar();
+    console.log('Errores de validación:', erroresValidacion);
+    
     if (erroresValidacion.length > 0) {
       return res.status(400).json({
-        mensaje: erroresValidacion.join(', ')
+        error: erroresValidacion.join(', ')
       });
     }
 
     const connection = await connectDB();
 
     // Verificar que el usuario existe
+    console.log('Buscando usuario con ID:', usuario_id);
     const [usuarios] = await connection.execute(
-      'SELECT id FROM usuarios WHERE id = ?',
-      [usuarioId]
+      'SELECT id, nombre, nombre_usuario FROM usuarios WHERE id = ?',
+      [usuario_id.trim()]
     );
 
+    console.log('Usuario encontrado:', usuarios);
+
     if (usuarios.length === 0) {
+      // Mostrar todos los usuarios disponibles para debug
+      const [todosUsuarios] = await connection.execute(
+        'SELECT id, nombre, nombre_usuario FROM usuarios'
+      );
+      console.log('Usuarios disponibles en la BD:', todosUsuarios);
+      
       await connection.end();
       return res.status(400).json({
-        mensaje: 'Usuario no encontrado'
+        error: `Usuario no encontrado. ID buscado: ${usuario_id}`
       });
     }
 
-    // Insertar el gasto en la base de datos
     await connection.execute(
       `INSERT INTO gastos (id, usuario_id, monto, categoria, descripcion, fecha, fecha_creacion)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -91,7 +189,7 @@ exports.crearGasto = async (req, res) => {
   } catch (error) {
     console.error('Error al crear gasto:', error);
     res.status(500).json({
-      mensaje: 'Error interno del servidor'
+      error: 'Error interno del servidor'
     });
   }
 };
