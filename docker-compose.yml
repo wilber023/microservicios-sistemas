@@ -1,17 +1,10 @@
-# Docker Compose para Arquitectura de Microservicios
-# Desarrollado por: Wilber Hernández Vázquez
-# Proyecto: Sistema de Gestión de Gastos
-# Arquitectura: Frontend + Backend API + Base de Datos MySQL
-
 version: '3.8'
 
-# Redes personalizadas para comunicación entre contenedores
 networks:
   wilber-network:
     driver: bridge
     name: hernandez-vazquez-network
 
-# Volúmenes para persistencia de datos
 volumes:
   vazquez-mysql-data:
     driver: local
@@ -21,7 +14,6 @@ volumes:
     name: wilber-mysql-config
 
 services:
-  # Servicio de Base de Datos MySQL
   vazquez-db:
     image: mysql:8.0
     container_name: vazquez-mysql-container
@@ -52,7 +44,6 @@ services:
       - "com.wilber.service=database"
       - "com.wilber.developer=Wilber Hernandez Vazquez"
 
-  # Servicio Backend API
   hernandez-backend:
     build:
       context: .
@@ -88,7 +79,6 @@ services:
       - "com.wilber.service=backend"
       - "com.wilber.developer=Wilber Hernandez Vazquez"
 
-  # Servicio Frontend Web
   wilber-frontend:
     build:
       context: .
@@ -115,14 +105,12 @@ services:
       - "com.wilber.service=frontend"
       - "com.wilber.developer=Wilber Hernandez Vazquez"
 
-# Configuración adicional
 x-logging: &default-logging
   driver: "json-file"
   options:
     max-size: "10m"
     max-file: "3"
 
-# Metadata del proyecto
 x-metadata:
   project: "Sistema de Gestión de Gastos"
   developer: "Wilber Hernández Vázquez"

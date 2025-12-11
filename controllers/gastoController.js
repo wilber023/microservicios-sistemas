@@ -1,7 +1,6 @@
 const connectDB = require('../config/db');
 const { Gasto, ResumenGastos, CATEGORIAS_PREDEFINIDAS } = require('../models/Gasto');
 
-// Obtener todos los gastos
 exports.obtenerTodosLosGastos = async (req, res) => {
   try {
     const connection = await connectDB();
@@ -64,7 +63,6 @@ exports.obtenerGastosPorUsuario = async (req, res) => {
   }
 };
 
-// Obtener un gasto por ID
 exports.obtenerGastoPorId = async (req, res) => {
   try {
     const { id } = req.params;
@@ -111,8 +109,6 @@ exports.crearGasto = async (req, res) => {
     const { usuario_id, monto, categoria, descripcion, fecha } = req.body;
 
     console.log('Datos recibidos:', { usuario_id, monto, categoria, descripcion, fecha });
-
-    // Validar que usuario_id no esté vacío y sea string
     if (!usuario_id || typeof usuario_id !== 'string' || usuario_id.trim() === '') {
       console.log('Error: usuario_id inválido:', usuario_id);
       return res.status(400).json({

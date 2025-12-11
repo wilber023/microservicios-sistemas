@@ -2,58 +2,58 @@
 # Script de gestión Docker para Sistema de Gestión de Gastos
 # Desarrollado por: Wilber Hernández Vázquez
 
-echo "🐳 Sistema de Gestión de Gastos - Docker Manager"
-echo "👤 Desarrollado por: Wilber Hernández Vázquez"
+echo " Sistema de Gestión de Gastos - Docker Manager"
+echo " Desarrollado por: Wilber Hernández Vázquez"
 echo "================================================"
 
 case "$1" in
     "start")
-        echo "🚀 Iniciando arquitectura de microservicios..."
+        echo " Iniciando arquitectura de microservicios..."
         docker-compose up --build -d
-        echo "✅ Servicios iniciados:"
+        echo " Servicios iniciados:"
         echo "   - Frontend: http://localhost:3000"
         echo "   - Backend API: http://localhost:5000"
         echo "   - Endpoint personal: http://localhost:5000/api/hernandez"
         ;;
     "stop")
-        echo "🛑 Deteniendo servicios..."
+        echo " Deteniendo servicios..."
         docker-compose down
-        echo "✅ Servicios detenidos"
+        echo " Servicios detenidos"
         ;;
     "restart")
-        echo "🔄 Reiniciando servicios..."
+        echo " Reiniciando servicios..."
         docker-compose restart
-        echo "✅ Servicios reiniciados"
+        echo " Servicios reiniciados"
         ;;
     "status")
-        echo "📊 Estado de los servicios:"
+        echo " Estado de los servicios:"
         docker-compose ps
         ;;
     "logs")
-        echo "📋 Logs del sistema:"
+        echo " Logs del sistema:"
         docker-compose logs -f
         ;;
     "clean")
-        echo "🧹 Limpiando contenedores y volúmenes..."
+        echo " Limpiando contenedores y volúmenes..."
         docker-compose down -v --remove-orphans
         docker system prune -f
-        echo "✅ Sistema limpio"
+        echo " Sistema limpio"
         ;;
     "backup")
-        echo "💾 Creando respaldo de la base de datos..."
+        echo " Creando respaldo de la base de datos..."
         docker-compose exec vazquez-db mysqldump -u wilber_user -pwilber_secure_password_2024 wilber_db > "backup_$(date +%Y%m%d_%H%M%S).sql"
-        echo "✅ Respaldo creado"
+        echo " Respaldo creado"
         ;;
     "test")
-        echo "🧪 Ejecutando pruebas del sistema..."
+        echo " Ejecutando pruebas del sistema..."
         echo "Probando endpoint personal..."
         curl -s http://localhost:5000/api/hernandez | jq .
         echo "Probando health check frontend..."
         curl -s http://localhost:3000/health
-        echo "✅ Pruebas completadas"
+        echo " Pruebas completadas"
         ;;
     *)
-        echo "📖 Comandos disponibles:"
+        echo " Comandos disponibles:"
         echo "  start   - Iniciar todos los servicios"
         echo "  stop    - Detener todos los servicios"
         echo "  restart - Reiniciar todos los servicios"

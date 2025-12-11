@@ -1,11 +1,6 @@
--- Script de Inicialización de Base de Datos
--- Desarrollado por: Wilber Hernández Vázquez
--- Proyecto: Sistema de Gestión de Gastos - Microservicios Docker
--- Base de Datos: wilber_db
-
 USE wilber_db;
 
--- Crear tabla de usuarios
+CREATE TABLE IF NOT EXISTS usuarios (
 CREATE TABLE IF NOT EXISTS usuarios (
     id VARCHAR(36) PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
@@ -17,8 +12,6 @@ CREATE TABLE IF NOT EXISTS usuarios (
     INDEX idx_nombre_usuario (nombre_usuario),
     INDEX idx_correo (correo_electronico)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- Crear tabla de gastos
 CREATE TABLE IF NOT EXISTS gastos (
     id VARCHAR(36) PRIMARY KEY,
     usuario_id VARCHAR(36) NOT NULL,
@@ -32,8 +25,6 @@ CREATE TABLE IF NOT EXISTS gastos (
     INDEX idx_categoria (categoria),
     INDEX idx_fecha (fecha)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- Insertar usuario por defecto para pruebas
 INSERT IGNORE INTO usuarios (
     id, 
     nombre, 
@@ -47,12 +38,10 @@ INSERT IGNORE INTO usuarios (
     'Wilber Hernández Vázquez', 
     'wilber_hernandez', 
     'wilber.hernandez@docker.example.com', 
-    '$2a$10$N9qo8uLOickgx2ZMRZoMye.pDUmQJA2Vc4Y2KlsQVsEY5Z5zKLEv.', -- password: Docker2024!
+    '$2a$10$N9qo8uLOickgx2ZMRZoMye.pDUmQJA2Vc4Y2KlsQVsEY5Z5zKLEv.',
     NOW(), 
     TRUE
 );
-
--- Insertar gastos de ejemplo
 INSERT IGNORE INTO gastos (
     id, 
     usuario_id, 
@@ -80,8 +69,6 @@ INSERT IGNORE INTO gastos (
     CURDATE(),
     NOW()
 );
-
--- Crear vista para estadísticas
 CREATE OR REPLACE VIEW vista_estadisticas_wilber AS
 SELECT 
     u.nombre as usuario,
@@ -92,8 +79,6 @@ SELECT
 FROM usuarios u 
 LEFT JOIN gastos g ON u.id = g.usuario_id 
 GROUP BY u.id, u.nombre, g.categoria;
-
--- Crear función para obtener gastos por usuario
 DELIMITER //
 CREATE FUNCTION IF NOT EXISTS obtener_total_gastos_usuario(usuario_id VARCHAR(36))
 RETURNS DECIMAL(10,2)
@@ -107,8 +92,6 @@ BEGIN
     RETURN total;
 END //
 DELIMITER ;
-
--- Mensaje de confirmación
 SELECT 
     'Base de datos inicializada correctamente' as mensaje,
     'Wilber Hernández Vázquez' as desarrollador,

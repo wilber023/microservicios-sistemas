@@ -29,7 +29,6 @@ const gastoRoutes = require('./routes/gastos');
 app.use('/api/usuarios', usuarioRoutes);
 app.use('/api/gastos', gastoRoutes);
 
-// Endpoint personalizado con apellido (para Docker)
 app.get('/api/hernandez', (req, res) => {
   res.json({
     nombreCompleto: 'Wilber Hernandez Vazquez',

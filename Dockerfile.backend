@@ -1,30 +1,13 @@
-# Dockerfile para Backend - API de Gestión de Gastos
-# Desarrollado por: Wilber Hernández Vázquez
-# Arquitectura: Microservicios con Docker Compose
-
-# Justificación Técnica: 
-# Se utiliza node:18 (no alpine) por las siguientes razones:
-# 1. Compatibilidad completa con mysql2 y bcryptjs que requieren compilación nativa
-# 2. Mejor soporte para debugging y troubleshooting en entornos de desarrollo
-# 3. Incluye herramientas build-essential necesarias para dependencias nativas
-# 4. Mayor estabilidad para aplicaciones en producción con bases de datos
-# 5. Mejor integración con herramientas de monitoreo y logging
 
 FROM node:18
 
-# Información del mantenedor
 LABEL maintainer="Wilber Hernández Vázquez"
 LABEL description="Backend API para Gestión de Gastos - Microservicios"
 LABEL version="1.0.0"
 
-# Crear directorio de trabajo
 WORKDIR /app
 
-# Crear usuario no-root para seguridad
 RUN groupadd -r hernandez && useradd -r -g hernandez wilber
-
-# Instalar curl para health checks
-RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
 
 COPY package*.json ./
 
